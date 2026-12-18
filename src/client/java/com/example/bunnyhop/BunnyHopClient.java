@@ -13,6 +13,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import java.util.Locale;
+
 public class BunnyHopClient implements ClientModInitializer {
 	private static final String MOD_ID = "bunnyhop";
 
@@ -52,14 +54,22 @@ public class BunnyHopClient implements ClientModInitializer {
 		BunnyHopState.onClientTickEnd(client.player);
 	}
 
-	/** Draws nothing while the mode is off, so the HUD looks exactly like vanilla. */
+	/**
+	 * Draws the hop counter and the speed multiplier (current speed / sprint speed).
+	 * Draws nothing while the mode is off, so the HUD looks exactly like vanilla.
+	 */
 	private static void renderHopCounter(GuiGraphics graphics, DeltaTracker tickCounter) {
 		if (!BunnyHopState.isEnabled()) {
 			return;
 		}
 
 		Minecraft minecraft = Minecraft.getInstance();
-		String text = "Удачные бхопы: " + BunnyHopState.getSuccessfulHops();
+		double speed = minecraft.player == null
+				? 0.0
+				: BunnyHopPhysics.horizontalSpeed(minecraft.player.getDeltaMovement());
+		String multiplier = String.format(Locale.ROOT, "%.1f", speed / BunnyHopPhysics.SPRINT_SPEED);
+		String text = "Удачные бхопы: " + BunnyHopState.getSuccessfulHops()
+				+ "  |  Ускорение: " + multiplier + "×";
 		int x = (minecraft.getWindow().getGuiScaledWidth() - minecraft.font.width(text)) / 2;
 		int y = minecraft.getWindow().getGuiScaledHeight() - COUNTER_BOTTOM_OFFSET;
 		graphics.drawString(minecraft.font, text, x, y, 0xFFFFFFFF, true);

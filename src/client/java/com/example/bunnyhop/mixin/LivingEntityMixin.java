@@ -35,8 +35,9 @@ public abstract class LivingEntityMixin {
 	}
 
 	/**
-	 * Bunnyhop jump: the same vertical impulse as vanilla, but without the sprint boost
-	 * that vanilla adds along the view direction on every jump.
+	 * Bunnyhop jump: the vanilla vertical impulse without the sprint boost that vanilla adds along the view
+	 * direction, plus JUMP_BOOST along the current direction of travel. This is what makes jumping forward
+	 * speed you up even without strafing.
 	 * Player.jumpFromGround calls super, so its stat and food-exhaustion code still runs.
 	 */
 	@Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
@@ -48,7 +49,8 @@ public abstract class LivingEntityMixin {
 
 		Vec3 before = self.getDeltaMovement();
 		BunnyHopState.onJump(before);
-		self.setDeltaMovement(before.x, BunnyHopPhysics.JUMP_POWER, before.z);
+		double scale = BunnyHopPhysics.jumpScale(before);
+		self.setDeltaMovement(before.x * scale, BunnyHopPhysics.JUMP_POWER, before.z * scale);
 		ci.cancel();
 	}
 
